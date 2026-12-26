@@ -86,11 +86,14 @@ export class AIService {
     return match;
   }
 
-  private getModel(modelId: string = this.config.model) {
+  private getModel(
+    modelId: string = this.config.model,
+    fetch?: OpenAIProviderSettings["fetch"]
+  ) {
     switch (this.config.provider) {
       case "openai":
       case "openai-compatible": {
-        const settings: OpenAIProviderSettings = {};
+        const settings: OpenAIProviderSettings = fetch ? { fetch } : {};
 
         if (this.config.baseUrl) {
           settings.baseURL = this.config.baseUrl;
@@ -106,7 +109,7 @@ export class AIService {
         return openai(modelId);
       }
       case "anthropic": {
-        const settings: AnthropicProviderSettings = {};
+        const settings: AnthropicProviderSettings = fetch ? { fetch } : {};
         if (this.config.apiKey) settings.apiKey = this.config.apiKey;
         if (this.config.baseUrl) settings.baseURL = this.config.baseUrl;
 
@@ -114,7 +117,7 @@ export class AIService {
         return anthropic(modelId);
       }
       case "google": {
-        const settings: GoogleGenerativeAIProviderSettings = {};
+        const settings: GoogleGenerativeAIProviderSettings = fetch ? { fetch } : {};
         if (this.config.apiKey) settings.apiKey = this.config.apiKey;
         if (this.config.baseUrl) settings.baseURL = this.config.baseUrl;
 
@@ -122,7 +125,7 @@ export class AIService {
         return google(modelId);
       }
       case "perplexity": {
-        const settings: PerplexityProviderSettings = {};
+        const settings: PerplexityProviderSettings = fetch ? { fetch } : {};
         if (this.config.apiKey) settings.apiKey = this.config.apiKey;
         if (this.config.baseUrl) settings.baseURL = this.config.baseUrl;
 
@@ -136,11 +139,16 @@ export class AIService {
 
   async askAI(
     request: AskAIRequest,
-    options: { onProgress?: ProgressCallback; abortSignal?: AbortSignal } = {}
+    options: {
+      onProgress?: ProgressCallback;
+      abortSignal?: AbortSignal;
+      fetch?: OpenAIProviderSettings["fetch"];
+      requireStop?: boolean;
+    } = {}
   ): Promise<AskAIResponse> {
     try {
       const entry = this.resolveModel(request.model);
-      const model = this.getModel(entry.id);
+      const model = this.getModel(entry.id, options.fetch);
 
       // Construct the prompt with context if provided
       let prompt = `<question>\n${request.question}\n</question>`;
@@ -210,6 +218,10 @@ ${prompt}`;
         throw new Error(
           `Model returned an empty response (finish reason: ${finishReason})`
         );
+      }
+
+      if (options.requireStop && (await result.finishReason) !== "stop") {
+        throw new Error("Incomplete model response");
       }
 
       const response = await result.response.catch(() => undefined);

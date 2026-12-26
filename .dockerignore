@@ -1,0 +1,8 @@
+**
+!package.json
+!pnpm-lock.yaml
+!src/ai-service.ts
+!src/model-config.ts
+!worker/access.ts
+!worker/index.ts
+!worker/node.mjs

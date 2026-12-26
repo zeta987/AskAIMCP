@@ -1,5 +1,9 @@
 # Ask AI MCP Server (zeta fork)
 
+For a shared Streamable HTTP endpoint on Cloudflare Workers or Node/Docker,
+see the [HTTP server guide](WORKER.md).
+The npm command below runs the original stdio server.
+
 > This is a modified fork of [`ask-ai-mcp`](https://www.npmjs.com/package/ask-ai-mcp), published as [`ask-ai-mcp-zeta`](https://www.npmjs.com/package/ask-ai-mcp-zeta). Changes in this fork:
 >
 > - **Several models in one server**: list them in `MODELS`; the `ask_ai` tool exposes them as a `model` enum so the calling agent knows what it can pick.
